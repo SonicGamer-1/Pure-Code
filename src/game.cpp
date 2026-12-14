@@ -109,13 +109,14 @@ namespace Game
         {
             if (matrices[i] == nullptr)
             {
-                SDL_Log("Texture or matrix at index %d is null", i);
-                return false;
+                continue; // Skip null matrices
             }
             SDLHelper::matrixToTexture(renderer, *matrices[i], textures[i]);
             SDL_SetTextureScaleMode(textures[i], SDL_ScaleMode::SDL_SCALEMODE_NEAREST);
             Game::Game::textures[i] = textures[i];
         }
+
+        textures[1] = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, 32, 32);
 
         return true;
     }

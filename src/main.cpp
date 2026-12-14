@@ -32,10 +32,12 @@ void matrixManipulations(Matrix<RGB> *matrices[], int numMatrices)
 
 int main()
 {
-    SDL_Texture *textures[1] = {nullptr};
-    Matrix<RGB> *matrices[1] = {nullptr};
+    SDL_Texture *textures[2] = {nullptr};
+    Matrix<RGB> *matrices[2] = {nullptr};
     // 0->BG
+    // 1->Ball
     matrices[0] = new Matrix<RGB>(8, 8, RGB(0, 0, 0));
+    matrices[1] = nullptr;
 
     Game::Game game;
     matrixManipulations(matrices, 1);
