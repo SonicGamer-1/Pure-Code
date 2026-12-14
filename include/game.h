@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 #include "Matrix.h"
 #include "RGB.h"
+#include "Constants.h"
+#include "Ball.h"
 
 namespace Game
 {
@@ -14,17 +16,22 @@ namespace Game
         bool sdlInitialized = false;
         bool running = true;
 
-        SDL_Texture *textures[1] = {nullptr};
+        float dt = 0.0f;
+
+        Ball *ball = nullptr;
+
+        SDL_Texture *textures[Constants::kTextures] = {nullptr};
 
         void handleEvents();
         void update();
         void render();
         void cleanup();
+        float getDeltaTime();
 
     public:
         ~Game();
 
-        bool init(SDL_Texture *textures[], Matrix<RGB> *matrices[], int numTextures);
+        bool init(SDL_Texture *textures[], Matrix<RGBA> *matrices[], int numTextures);
         bool run();
     };
 }

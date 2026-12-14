@@ -8,7 +8,7 @@
 namespace SDLHelper
 {
 
-    void matrixToTexture(SDL_Renderer *renderer, const Matrix<RGB> &matrix, SDL_Texture *&texture)
+    void matrixToTexture(SDL_Renderer *renderer, const Matrix<RGBA> &matrix, SDL_Texture *&texture)
     {
         if (renderer == nullptr)
         {
@@ -58,15 +58,16 @@ namespace SDLHelper
         }
 
         auto *dstBytes = static_cast<std::uint8_t *>(pixels);
-        const RGB *srcData = matrix.dataPtr();
+        const RGBA *srcData = matrix.dataPtr();
 
         for (int y = 0; y < height; ++y)
         {
             auto *dstRow = reinterpret_cast<Uint32 *>(dstBytes + y * pitch);
-            const RGB *srcRow = srcData + y * width;
+            const RGBA *srcRow = srcData + y * width;
             for (int x = 0; x < width; ++x)
             {
-                dstRow[x] = SDL_MapRGB(fmtDetails, nullptr, srcRow[x].r, srcRow[x].g, srcRow[x].b);
+                dstRow[x] = SDL_MapRGBA(fmtDetails, nullptr,
+                                        srcRow[x].r, srcRow[x].g, srcRow[x].b, srcRow[x].a);
             }
         }
 
@@ -82,7 +83,7 @@ namespace Game
         cleanup();
     }
 
-    bool Game::init(SDL_Texture *textures[], Matrix<RGB> *matrices[], int numTextures)
+    bool Game::init(SDL_Texture *textures[], Matrix<RGBA> *matrices[], int numTextures)
     {
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
@@ -91,7 +92,7 @@ namespace Game
         }
         sdlInitialized = true;
 
-        window = SDL_CreateWindow("Game", 768, 768, 0);
+        window = SDL_CreateWindow("Game", Constants::kWindowSize, Constants::kWindowSize, 0);
         if (window == nullptr)
         {
             SDL_Log("SDL_CreateWindow failed: %s", SDL_GetError());
@@ -116,7 +117,11 @@ namespace Game
             Game::Game::textures[i] = textures[i];
         }
 
-        textures[1] = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, 32, 32);
+        SDL_SetTextureBlendMode(textures[1], SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(textures[1], SDL_ScaleMode::SDL_SCALEMODE_LINEAR);
+        ball = new Ball((Constants::kWindowSize - Constants::kBallSize) / 2.0f,
+                        (Constants::kWindowSize - Constants::kBallSize) / 2.0f,
+                        Constants::kBallSize, Constants::kBallSize, textures[1]);
 
         return true;
     }
@@ -135,6 +140,8 @@ namespace Game
 
     void Game::update()
     {
+        // ball->update(dt);
+        SDL_Log("Frame Rate: %.2f FPS", 1.0f / dt);
     }
 
     void Game::render()
@@ -143,12 +150,25 @@ namespace Game
         SDL_RenderClear(renderer);
 
         SDL_RenderTexture(renderer, textures[0], nullptr, nullptr);
-
+        ball->render(renderer);
         SDL_RenderPresent(renderer);
+    }
+
+    float Game::getDeltaTime()
+    {
+        static Uint64 lastTime = SDL_GetTicksNS();
+        const Uint64 currentTime = SDL_GetTicksNS();
+
+        // Convert nanoseconds to seconds
+        float deltaTime = static_cast<float>(currentTime - lastTime) / 1'000'000'000.0f;
+        lastTime = currentTime;
+        return deltaTime;
     }
 
     bool Game::run()
     {
+        dt = getDeltaTime();
+
         handleEvents();
         if (running)
         {
