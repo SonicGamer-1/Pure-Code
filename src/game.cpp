@@ -140,7 +140,17 @@ namespace Game
 
     void Game::update()
     {
-        // ball->update(dt);
+        const bool *keyboardState = SDL_GetKeyboardState(nullptr);
+        bool inputs[7] = {false}; // w a s d space lmb rmb
+        inputs[0] = keyboardState[SDL_SCANCODE_W];
+        inputs[1] = keyboardState[SDL_SCANCODE_A];
+        inputs[2] = keyboardState[SDL_SCANCODE_S];
+        inputs[3] = keyboardState[SDL_SCANCODE_D];
+        inputs[4] = keyboardState[SDL_SCANCODE_SPACE];
+        inputs[5] = SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(SDL_BUTTON_LEFT);
+        inputs[6] = SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT);
+
+        ball->update(dt, inputs);
         SDL_Log("Frame Rate: %.2f FPS", 1.0f / dt);
     }
 
