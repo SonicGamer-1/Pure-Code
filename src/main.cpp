@@ -69,7 +69,6 @@ void matrixManipulations(Matrix<RGBA> *matrices[], int numMatrices)
 
 int main()
 {
-    SDL_Texture *textures[Constants::kTextures] = {nullptr};
     Matrix<RGBA> *matrices[Constants::kTextures] = {nullptr};
     // 0->BG
     // 1->Ball
@@ -77,12 +76,19 @@ int main()
     matrices[1] = new Matrix<RGBA>(Constants::kBallTextureSize, Constants::kBallTextureSize, RGBA(0, 0, 0, 0));
 
     Game::Game game;
+
     matrixManipulations(matrices, Constants::kTextures);
-    if (!game.init(textures, matrices, Constants::kTextures))
+    if (!game.init(matrices, Constants::kTextures))
         return 1;
 
     while (game.run())
         ;
+
+    for (int i = 0; i < Constants::kTextures; ++i)
+    {
+        matrices[i]->data.clear();
+        delete matrices[i];
+    }
 
     return 0;
 }

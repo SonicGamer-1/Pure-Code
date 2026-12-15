@@ -31,7 +31,7 @@ namespace Game
     public:
         ~Game();
 
-        bool init(SDL_Texture *textures[], Matrix<RGBA> *matrices[], int numTextures);
+        bool init(Matrix<RGBA> *matrices[], int numTextures);
         bool run();
     };
 }

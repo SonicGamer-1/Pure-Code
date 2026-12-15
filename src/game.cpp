@@ -83,7 +83,7 @@ namespace Game
         cleanup();
     }
 
-    bool Game::init(SDL_Texture *textures[], Matrix<RGBA> *matrices[], int numTextures)
+    bool Game::init(Matrix<RGBA> *matrices[], int numTextures)
     {
         if (!SDL_Init(SDL_INIT_VIDEO))
         {
@@ -200,6 +200,16 @@ namespace Game
             SDL_DestroyWindow(window);
             window = nullptr;
         }
+
+        for (int i = 0; i < Constants::kTextures; ++i)
+        {
+            if (textures[i] != nullptr)
+            {
+                SDL_DestroyTexture(textures[i]);
+                textures[i] = nullptr;
+            }
+        }
+
         if (sdlInitialized)
         {
             SDL_Quit();
