@@ -29,6 +29,11 @@ namespace Game
         float getDeltaTime();
 
     public:
+        Game(const Game &) = delete;
+        Game &operator=(const Game &) = delete;
+
+        Game() = default;
+
         ~Game();
 
         bool init(Matrix<RGBA> *matrices[], int numTextures);

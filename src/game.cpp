@@ -114,7 +114,6 @@ namespace Game
             }
             SDLHelper::matrixToTexture(renderer, *matrices[i], textures[i]);
             SDL_SetTextureScaleMode(textures[i], SDL_ScaleMode::SDL_SCALEMODE_NEAREST);
-            Game::Game::textures[i] = textures[i];
         }
 
         SDL_SetTextureBlendMode(textures[1], SDL_BLENDMODE_BLEND);
@@ -190,6 +189,19 @@ namespace Game
 
     void Game::cleanup()
     {
+
+        delete ball;
+        ball = nullptr;
+
+        for (int i = 0; i < Constants::kTextures; ++i)
+        {
+            if (textures[i] != nullptr)
+            {
+                SDL_DestroyTexture(textures[i]);
+                textures[i] = nullptr;
+            }
+        }
+
         if (renderer != nullptr)
         {
             SDL_DestroyRenderer(renderer);
@@ -199,15 +211,6 @@ namespace Game
         {
             SDL_DestroyWindow(window);
             window = nullptr;
-        }
-
-        for (int i = 0; i < Constants::kTextures; ++i)
-        {
-            if (textures[i] != nullptr)
-            {
-                SDL_DestroyTexture(textures[i]);
-                textures[i] = nullptr;
-            }
         }
 
         if (sdlInitialized)

@@ -75,11 +75,19 @@ int main()
     matrices[0] = new Matrix<RGBA>(8, 8, RGBA(0, 0, 0));
     matrices[1] = new Matrix<RGBA>(Constants::kBallTextureSize, Constants::kBallTextureSize, RGBA(0, 0, 0, 0));
 
+    matrixManipulations(matrices, Constants::kTextures);
+
     Game::Game game;
 
-    matrixManipulations(matrices, Constants::kTextures);
     if (!game.init(matrices, Constants::kTextures))
-        return 1;
+    {
+        for (int i = 0; i < Constants::kTextures; ++i)
+        {
+            matrices[i]->data.clear();
+            delete matrices[i];
+        }
+        return -1;
+    }
 
     while (game.run())
         ;
